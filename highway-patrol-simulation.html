@@ -3,17 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Highway Patrol Plane – Related Rates Simulation</title>
+<title>Highway Patrol Plane – Simulation</title>
 <style>
-  :root {
-    --bg: #f6f7f9; --panel: #fff; --ink: #1d2430; --muted: #5b6575; --line: #d9dee6;
-    --plane: #2563eb; --car: #dc2626; --sight: #7c3aed; --gap: #059669; --key: #d97706;
-  }
+  :root { --bg: #f6f7f9; --panel: #fff; --ink: #1d2430; --muted: #5b6575; --line: #d9dee6; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
   main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
-  h1 { font-size: 1.4rem; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 16px; line-height: 1.45; }
+  h1 { font-size: 1.4rem; margin: 0 0 14px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   canvas { width: 100%; display: block; border-radius: 6px; }
   .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
@@ -22,33 +18,24 @@
   button:hover { filter: brightness(0.95); }
   label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.92rem; }
   input[type=range] { width: 160px; }
-  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
   .ro { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
   .ro .k { font-size: 0.8rem; color: var(--muted); }
   .ro .v { font-size: 1.2rem; font-variant-numeric: tabular-nums; font-weight: 600; }
-  .grid2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
-  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
-  .math { line-height: 1.7; }
-  .math code { background: #f1f3f6; padding: 1px 5px; border-radius: 4px; font-size: 0.95em; }
-  .ans { background: #fff7e6; border: 1px solid #f3d08a; border-radius: 8px; padding: 8px 12px; font-weight: 600; }
-  details summary { cursor: pointer; font-weight: 600; }
-  .flash { color: var(--key); font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Highway Patrol Plane: Related Rates Simulation</h1>
-  <p class="sub">A plane flies 3 mi above a straight road at 120 mph. An oncoming car approaches. At the moment the line-of-sight distance is <b>5 mi</b>, it is shrinking at <b>160 mph</b>. How fast is the car going? Change the car's speed, run the animation, and watch what radar reads when the line of sight is 5 mi.</p>
+  <h1>Highway Patrol Plane</h1>
 
   <div class="card">
-    <canvas id="scene" width="1060" height="420"></canvas>
+    <canvas id="scene"></canvas>
   </div>
 
   <div class="card controls">
     <button id="play" class="primary">▶ Play</button>
     <button id="reset">↺ Reset</button>
     <button id="jump">Jump to s = 5 mi</button>
-    <label>Car speed <input id="carSpeed" type="range" min="20" max="140" step="1" value="50"> <span id="carSpeedVal">50</span> mph</label>
     <label>Animation speed <input id="simSpeed" type="range" min="0.25" max="3" step="0.25" value="1"> <span id="simSpeedVal">1×</span></label>
     <label><input id="pauseAtKey" type="checkbox" checked> Pause when s = 5 mi</label>
     <label style="flex-basis:100%">Time <input id="scrub" type="range" min="0" max="1000" value="0" style="width:100%; flex:1"></label>
@@ -56,79 +43,51 @@
 
   <div class="card readouts">
     <div class="ro"><div class="k">Time from start</div><div class="v" id="rTime">0</div></div>
-    <div class="ro"><div class="k" style="color:var(--gap)">Horizontal gap x</div><div class="v" id="rX">–</div></div>
-    <div class="ro"><div class="k" style="color:var(--sight)">Line of sight s</div><div class="v" id="rS">–</div></div>
-    <div class="ro"><div class="k">dx/dt (gap closing)</div><div class="v" id="rDx">–</div></div>
-    <div class="ro"><div class="k" style="color:var(--sight)">ds/dt (radar reading)</div><div class="v" id="rDs">–</div></div>
-  </div>
-
-  <div class="grid2">
-    <div class="card">
-      <b>Radar reading ds/dt as the plane and car approach</b>
-      <canvas id="graph" width="600" height="280"></canvas>
-      <p class="sub" style="margin:6px 0 0; font-size:0.88rem">The orange dashed line is the 160 mph target. The dot marks the moment s = 5 mi. Adjust the car speed until the dot sits on the line.</p>
-    </div>
-    <div class="card math">
-      <b>The math</b>
-      <p>Let <code>x</code> = horizontal distance between plane and car and <code>s</code> = line-of-sight distance. Altitude is fixed at 3 mi:</p>
-      <p><code>x² + 3² = s²</code></p>
-      <p>Differentiate with respect to <code>t</code>:</p>
-      <p><code>2x·dx/dt = 2s·ds/dt</code> → <code>dx/dt = (s/x)·ds/dt</code></p>
-      <details>
-        <summary>Show the solution</summary>
-        <p>When <code>s = 5</code>, <code>x = √(25 − 9) = 4</code>.</p>
-        <p><code>dx/dt = (5/4)(−160) = −200 mph</code></p>
-        <p>The gap closes at 200 mph. The plane supplies 120 mph of that, so the car supplies the rest:</p>
-        <p><code>200 − 120 = 80</code></p>
-        <p class="ans">The car is traveling 80 mph.</p>
-      </details>
-    </div>
+    <div class="ro"><div class="k" style="color:#7c3aed">Line of sight s (radar)</div><div class="v" id="rS">–</div></div>
+    <div class="ro"><div class="k" style="color:#7c3aed">ds/dt (radar)</div><div class="v" id="rDs">–</div></div>
   </div>
 </main>
 
 <script>
-const PLANE_V = 120, ALT = 3, S_KEY = 5, X_KEY = 4, TARGET = 160;
+const PLANE_V = 120, CAR_V = 80, ALT = 3, X_KEY = 4;
+const START_GAP = 9;
 const scene = document.getElementById('scene'), sc = scene.getContext('2d');
-const graph = document.getElementById('graph'), gc = graph.getContext('2d');
 const $ = id => document.getElementById(id);
 
-let sceneW = 1060, sceneH = 420, graphW = 600, graphH = 280;
-let carV = 50, t = 0, playing = false, last = null, pausedAtKey = false;
+let sceneW = 1060, sceneH = 420;
+let t = 0, playing = false, last = null, pausedAtKey = false;
 
-// Positions in miles. The plane starts at x = 0; the car starts 9 mi ahead.
-// Time is in hours. The run ends when the car is 2 mi past the plane.
-const START_GAP = 9;
-const closing = () => PLANE_V + carV;
-const tEnd = () => (START_GAP + 2) / closing();
-const tKey = () => (START_GAP - X_KEY) / closing();
-const gapAt = tt => START_GAP - closing() * tt;
+const closing = PLANE_V + CAR_V;
+const tEnd = (START_GAP + 2) / closing;
+const tKey = (START_GAP - X_KEY) / closing;
+const gapAt = tt => START_GAP - closing * tt;
 const sAt = tt => Math.hypot(gapAt(tt), ALT);
-const dsAt = tt => { const x = gapAt(tt); return x * (-closing()) / sAt(tt); };
+const dsAt = tt => gapAt(tt) * (-closing) / sAt(tt);
 
-// World-to-screen for the scene: equal scale on both axes, so the triangle is drawn to scale.
 const VIEW_X0 = -1, VIEW_X1 = 12;
-function W() { return sceneW; }
-function scale() { return W() / (VIEW_X1 - VIEW_X0); }
-function roadY() { return sceneH - 70; }
-function wx(x) { return (x - VIEW_X0) * scale(); }
-function wy(y) { return roadY() - y * scale(); }
+const scale = () => sceneW / (VIEW_X1 - VIEW_X0);
+const roadY = () => sceneH - 70;
+const wx = x => (x - VIEW_X0) * scale();
+const wy = y => roadY() - y * scale();
 
 function drawPlane(cx, cy) {
   sc.save(); sc.translate(cx, cy); sc.fillStyle = '#2563eb';
   sc.beginPath(); sc.ellipse(0, 0, 28, 7, 0, 0, Math.PI * 2); sc.fill();
   sc.beginPath(); sc.moveTo(-4, 0); sc.lineTo(-14, -22); sc.lineTo(-4, -22); sc.lineTo(10, 0); sc.closePath(); sc.fill();
-  sc.beginPath(); sc.moveTo(-4, 0); sc.lineTo(-14, 16); sc.lineTo(-6, 16); sc.lineTo(8, 0); sc.closePath(); sc.globalAlpha = 0.7; sc.fill(); sc.globalAlpha = 1;
+  sc.globalAlpha = 0.7;
+  sc.beginPath(); sc.moveTo(-4, 0); sc.lineTo(-14, 16); sc.lineTo(-6, 16); sc.lineTo(8, 0); sc.closePath(); sc.fill();
+  sc.globalAlpha = 1;
   sc.beginPath(); sc.moveTo(-22, -2); sc.lineTo(-30, -14); sc.lineTo(-24, -14); sc.lineTo(-16, -2); sc.closePath(); sc.fill();
   sc.fillStyle = '#bfdbfe'; sc.beginPath(); sc.ellipse(18, -2, 6, 3, 0, 0, Math.PI * 2); sc.fill();
   sc.restore();
 }
 function drawCar(cx, cy) {
-  sc.save(); sc.translate(cx, cy); sc.scale(-1, 1); // faces left
+  sc.save(); sc.translate(cx, cy); sc.scale(-1, 1);
   sc.fillStyle = '#dc2626';
   sc.beginPath(); sc.roundRect(-22, -14, 44, 10, 3); sc.fill();
   sc.beginPath(); sc.moveTo(-12, -14); sc.lineTo(-6, -23); sc.lineTo(8, -23); sc.lineTo(14, -14); sc.closePath(); sc.fill();
   sc.fillStyle = '#fde2e2'; sc.fillRect(-4, -21, 10, 6);
-  sc.fillStyle = '#111'; [-12, 12].forEach(wx_ => { sc.beginPath(); sc.arc(wx_, -4, 5, 0, Math.PI * 2); sc.fill(); });
+  sc.fillStyle = '#111'; [-12, 12].forEach(x => { sc.beginPath(); sc.arc(x, -4, 5, 0, Math.PI * 2); sc.fill(); });
   sc.restore();
 }
 function arrow(x1, y1, x2, y2, color) {
@@ -141,7 +100,7 @@ function arrow(x1, y1, x2, y2, color) {
 }
 
 function drawScene() {
-  const w = W(), h = sceneH;
+  const w = sceneW, h = sceneH;
   const sky = sc.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, '#dbeafe'); sky.addColorStop(1, '#f0f9ff');
   sc.fillStyle = sky; sc.fillRect(0, 0, w, h);
@@ -150,92 +109,56 @@ function drawScene() {
   sc.strokeStyle = '#fbbf24'; sc.setLineDash([18, 14]); sc.lineWidth = 2;
   sc.beginPath(); sc.moveTo(0, roadY() + 5); sc.lineTo(w, roadY() + 5); sc.stroke(); sc.setLineDash([]);
 
-  // mile ticks
   sc.fillStyle = '#065f46'; sc.font = '11px system-ui'; sc.textAlign = 'center';
   for (let m = 0; m <= 11; m++) { sc.fillRect(wx(m) - 0.5, roadY() + 16, 1, 6); sc.fillText(m + ' mi', wx(m), roadY() + 34); }
 
-  const px = PLANE_V * t, cx = START_GAP - carV * t;
+  const px = PLANE_V * t, cx = START_GAP - CAR_V * t;
   const X = gapAt(t), S = sAt(t);
   const P = [wx(px), wy(ALT)], Pg = [wx(px), wy(0)], C = [wx(cx), wy(0)];
-  const nearKey = Math.abs(S - S_KEY) < 0.02;
+  const atKey = Math.abs(S - 5) < 0.02;
 
-  // triangle
   sc.strokeStyle = '#94a3b8'; sc.setLineDash([5, 5]); sc.lineWidth = 1.5;
   sc.beginPath(); sc.moveTo(...P); sc.lineTo(...Pg); sc.stroke(); sc.setLineDash([]);
   sc.strokeStyle = '#059669'; sc.lineWidth = 3;
   sc.beginPath(); sc.moveTo(Pg[0], Pg[1] - 2); sc.lineTo(C[0], C[1] - 2); sc.stroke();
-  sc.strokeStyle = nearKey ? '#d97706' : '#7c3aed'; sc.lineWidth = nearKey ? 3.5 : 2.5;
+  sc.strokeStyle = atKey ? '#d97706' : '#7c3aed'; sc.lineWidth = atKey ? 3.5 : 2.5;
   sc.beginPath(); sc.moveTo(...P); sc.lineTo(C[0], C[1] - 12); sc.stroke();
   if (Math.abs(X) > 0.3) {
-    const sgn = Math.sign(X), r = 12;
-    sc.strokeStyle = '#64748b'; sc.lineWidth = 1;
-    sc.strokeRect(Pg[0] + (sgn > 0 ? 0 : -r), Pg[1] - r, r, r);
+    const r = 12; sc.strokeStyle = '#64748b'; sc.lineWidth = 1;
+    sc.strokeRect(Pg[0] + (X > 0 ? 0 : -r), Pg[1] - r, r, r);
   }
 
-  // labels
   sc.font = 'bold 14px system-ui'; sc.textAlign = 'center';
   sc.fillStyle = '#475569'; sc.fillText('3 mi', P[0] - 24, (P[1] + Pg[1]) / 2);
-  sc.fillStyle = '#059669'; sc.fillText('x = ' + X.toFixed(2) + ' mi', (Pg[0] + C[0]) / 2, Pg[1] - 10);
-  sc.fillStyle = nearKey ? '#d97706' : '#7c3aed';
-  const mx = (P[0] + C[0]) / 2, my = (P[1] + C[1]) / 2;
-  sc.fillText('s = ' + S.toFixed(2) + ' mi', mx + 30, my - 8);
+  sc.fillStyle = '#059669'; sc.fillText('x', (Pg[0] + C[0]) / 2, Pg[1] - 10);
+  sc.fillStyle = atKey ? '#d97706' : '#7c3aed';
+  sc.fillText('s = ' + S.toFixed(2) + ' mi', (P[0] + C[0]) / 2 + 44, (P[1] + C[1]) / 2 - 10);
 
   drawPlane(P[0], P[1]);
   drawCar(C[0], C[1]);
   arrow(P[0] + 34, P[1] - 18, P[0] + 74, P[1] - 18, '#2563eb');
   sc.fillStyle = '#2563eb'; sc.font = '12px system-ui'; sc.fillText('120 mph', P[0] + 54, P[1] - 26);
   arrow(C[0] - 30, C[1] - 34, C[0] - 70, C[1] - 34, '#dc2626');
-  sc.fillStyle = '#dc2626'; sc.fillText(carV + ' mph', C[0] - 50, C[1] - 42);
+  sc.fillStyle = '#dc2626'; sc.font = 'bold 13px system-ui'; sc.fillText('? mph', C[0] - 50, C[1] - 42);
 
-  if (nearKey) {
+  if (atKey) {
     sc.fillStyle = 'rgba(255,247,230,0.95)'; sc.strokeStyle = '#d97706'; sc.lineWidth = 1.5;
-    sc.beginPath(); sc.roundRect(w - 330, 14, 316, 58, 8); sc.fill(); sc.stroke();
+    sc.beginPath(); sc.roundRect(w - 300, 14, 286, 58, 8); sc.fill(); sc.stroke();
     sc.fillStyle = '#92400e'; sc.textAlign = 'left'; sc.font = 'bold 14px system-ui';
-    sc.fillText('Line of sight = 5 mi', w - 318, 36);
+    sc.fillText('Line of sight = 5 mi', w - 288, 36);
     sc.font = '13px system-ui';
-    const ok = Math.abs(dsAt(t) + TARGET) < 1;
-    sc.fillText('Radar: shrinking at ' + (-dsAt(t)).toFixed(1) + ' mph' + (ok ? '  ✓ matches 160!' : '  (target 160)'), w - 318, 58);
+    sc.fillText('Radar: decreasing at 160 mph', w - 288, 58);
   }
 }
 
-function drawGraph() {
-  const w = graphW, h = graphH, L = 52, R = 14, T = 14, B = 36;
-  gc.clearRect(0, 0, w, h);
-  const T1 = tEnd(), yMax = 0, yMin = -260, yTop = 260;
-  const gx = tt => L + (tt / T1) * (w - L - R);
-  const gy = v => T + (yTop - v) / (yTop - yMin) * (h - T - B);
-  gc.strokeStyle = '#e5e7eb'; gc.lineWidth = 1; gc.fillStyle = '#6b7280'; gc.font = '11px system-ui'; gc.textAlign = 'right';
-  for (let v = -250; v <= 250; v += 50) { gc.beginPath(); gc.moveTo(L, gy(v)); gc.lineTo(w - R, gy(v)); gc.stroke(); gc.fillText(v, L - 6, gy(v) + 4); }
-  gc.strokeStyle = '#9ca3af'; gc.beginPath(); gc.moveTo(L, gy(0)); gc.lineTo(w - R, gy(0)); gc.stroke();
-  gc.textAlign = 'center'; gc.fillText('time (minutes)', (L + w - R) / 2, h - 4);
-  const mins = T1 * 60; const step = mins > 8 ? 2 : 1;
-  for (let m = 0; m <= mins; m += step) gc.fillText(m, gx(m / 60), h - 20);
-  gc.save(); gc.translate(12, (T + h - B) / 2); gc.rotate(-Math.PI / 2); gc.fillText('ds/dt (mph)', 0, 0); gc.restore();
-
-  gc.strokeStyle = '#d97706'; gc.setLineDash([6, 4]); gc.lineWidth = 1.5;
-  gc.beginPath(); gc.moveTo(L, gy(-TARGET)); gc.lineTo(w - R, gy(-TARGET)); gc.stroke(); gc.setLineDash([]);
-  gc.fillStyle = '#d97706'; gc.textAlign = 'left'; gc.fillText('−160', w - R - 34, gy(-TARGET) - 4);
-
-  gc.strokeStyle = '#7c3aed'; gc.lineWidth = 2; gc.beginPath();
-  for (let i = 0; i <= 300; i++) { const tt = T1 * i / 300; const p = [gx(tt), gy(dsAt(tt))]; i ? gc.lineTo(...p) : gc.moveTo(...p); }
-  gc.stroke();
-
-  const tk = tKey(); gc.fillStyle = '#d97706';
-  gc.beginPath(); gc.arc(gx(tk), gy(dsAt(tk)), 5, 0, Math.PI * 2); gc.fill();
-  gc.fillStyle = '#111'; gc.beginPath(); gc.arc(gx(t), gy(dsAt(t)), 4, 0, Math.PI * 2); gc.fill();
-  gc.strokeStyle = 'rgba(0,0,0,0.25)'; gc.beginPath(); gc.moveTo(gx(t), T); gc.lineTo(gx(t), h - B); gc.stroke();
-}
-
 function fmtTime(h) { const s = h * 3600; return Math.floor(s / 60) + ' min ' + (s % 60).toFixed(0).padStart(2, '0') + ' s'; }
-function updateReadouts() {
+function render() {
+  drawScene();
   $('rTime').textContent = fmtTime(t);
-  $('rX').textContent = gapAt(t).toFixed(3) + ' mi';
   $('rS').textContent = sAt(t).toFixed(3) + ' mi';
-  $('rDx').textContent = (-closing()).toFixed(0) + ' mph';
   $('rDs').textContent = dsAt(t).toFixed(1) + ' mph';
-  $('scrub').value = Math.round(t / tEnd() * 1000);
+  $('scrub').value = Math.round(t / tEnd * 1000);
 }
-function render() { drawScene(); drawGraph(); updateReadouts(); }
 
 function frame(ts) {
   if (!playing) { last = null; return; }
@@ -243,34 +166,28 @@ function frame(ts) {
     // 1 real second = 20 simulated seconds at 1x
     const dt = (ts - last) / 1000 * 20 / 3600 * parseFloat($('simSpeed').value);
     const before = t; t += dt;
-    if ($('pauseAtKey').checked && !pausedAtKey && before < tKey() && t >= tKey()) { t = tKey(); pausedAtKey = true; setPlaying(false); }
-    if (t >= tEnd()) { t = tEnd(); setPlaying(false); }
+    if ($('pauseAtKey').checked && !pausedAtKey && before < tKey && t >= tKey) { t = tKey; pausedAtKey = true; setPlaying(false); }
+    if (t >= tEnd) { t = tEnd; setPlaying(false); }
   }
   last = ts; render();
   if (playing) requestAnimationFrame(frame);
 }
 function setPlaying(p) {
   playing = p; $('play').textContent = p ? '❚❚ Pause' : '▶ Play';
-  if (p) { if (t >= tEnd()) { t = 0; pausedAtKey = false; } requestAnimationFrame(frame); }
+  if (p) { if (t >= tEnd) { t = 0; pausedAtKey = false; } requestAnimationFrame(frame); }
 }
 
 $('play').onclick = () => setPlaying(!playing);
 $('reset').onclick = () => { setPlaying(false); t = 0; pausedAtKey = false; render(); };
-$('jump').onclick = () => { setPlaying(false); t = tKey(); pausedAtKey = true; render(); };
-$('carSpeed').oninput = e => {
-  const frac = t / tEnd(); carV = +e.target.value; $('carSpeedVal').textContent = carV;
-  t = frac * tEnd(); pausedAtKey = t >= tKey(); render();
-};
+$('jump').onclick = () => { setPlaying(false); t = tKey; pausedAtKey = true; render(); };
 $('simSpeed').oninput = e => { $('simSpeedVal').textContent = e.target.value + '×'; };
-$('scrub').oninput = e => { setPlaying(false); t = e.target.value / 1000 * tEnd(); pausedAtKey = t >= tKey(); render(); };
+$('scrub').oninput = e => { setPlaying(false); t = e.target.value / 1000 * tEnd; pausedAtKey = t >= tKey; render(); };
 
 function fitCanvas() {
   const dpr = window.devicePixelRatio || 1;
   sceneW = scene.clientWidth; sceneH = sceneW * 420 / 1060;
-  graphW = graph.clientWidth; graphH = graphW * 280 / 600;
   scene.width = Math.round(sceneW * dpr); scene.height = Math.round(sceneH * dpr);
-  graph.width = Math.round(graphW * dpr); graph.height = Math.round(graphH * dpr);
-  sc.setTransform(dpr, 0, 0, dpr, 0, 0); gc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sc.setTransform(dpr, 0, 0, dpr, 0, 0);
   render();
 }
 window.addEventListener('resize', fitCanvas);
